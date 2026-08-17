@@ -1,0 +1,241 @@
+@import "tailwindcss";
+
+:root {
+  /* Surfaces — deep space navy, never pure black */
+  --bg-base: #090d18;
+  --bg-surface-1: #0d1322;
+  --bg-surface-2: #121a2d;
+  --bg-surface-3: #182236;
+  --bg-elevated: #1e2a44;
+
+  /* Borders — cool blue-tinted so panels feel lit, not flat */
+  --border-subtle: rgba(150, 178, 255, 0.09);
+  --border-default: rgba(150, 178, 255, 0.16);
+  --border-strong: rgba(160, 190, 255, 0.28);
+  --border-accent: rgba(64, 224, 255, 0.4);
+
+  /* Text — brighter across every tier so copy stays legible on every surface */
+  --text-primary: #f8faff;
+  --text-secondary: #c9d3e8;
+  --text-muted: #9baacb;
+  --text-faint: #7683a3;
+
+  /* Accents — tuned to match the Izentova brand mark */
+  --accent-cyan: #40e0ff;
+  --accent-cyan-dim: #1c8fac;
+  --accent-violet: #7c6bff;
+  --accent-violet-dim: #4535a8;
+  --accent-aqua: #4dffb4;
+
+  /* Semantic */
+  --success: #4dffb4;
+  --danger: #ff5c5c;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 22px;
+
+  /* Shadows / glow */
+  --shadow-panel: 0 1px 0 rgba(180, 205, 255, 0.05) inset, 0 24px 70px -20px rgba(2, 4, 10, 0.75);
+  --glow-cyan: 0 0 44px -6px rgba(64, 224, 255, 0.4);
+  --glow-violet: 0 0 44px -6px rgba(124, 107, 255, 0.4);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 150ms;
+  --dur-base: 300ms;
+  --dur-slow: 600ms;
+
+  --font-display: "Space Grotesk", "Inter Tight Variable", system-ui, sans-serif;
+  --font-body: "Inter Tight Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", monospace;
+}
+
+@theme inline {
+  --color-bg-base: var(--bg-base);
+  --color-bg-surface-1: var(--bg-surface-1);
+  --color-bg-surface-2: var(--bg-surface-2);
+  --color-bg-surface-3: var(--bg-surface-3);
+  --color-bg-elevated: var(--bg-elevated);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  --color-border-accent: var(--border-accent);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+
+  --color-cyan: var(--accent-cyan);
+  --color-cyan-dim: var(--accent-cyan-dim);
+  --color-violet: var(--accent-violet);
+  --color-violet-dim: var(--accent-violet-dim);
+  --color-aqua: var(--accent-aqua);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+}
+
+* {
+  border-color: var(--border-subtle);
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  background: var(--bg-base);
+  background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(64, 224, 255, 0.05), transparent 60%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent-cyan);
+  color: #04080a;
+}
+
+/* Custom scrollbar — matches the panel/glow language instead of the OS default */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-base);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bg-elevated);
+  border-radius: 8px;
+  border: 2px solid var(--bg-base);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-cyan-dim);
+}
+html {
+  scrollbar-color: var(--bg-elevated) var(--bg-base);
+  scrollbar-width: thin;
+}
+
+/* Fine grid overlay */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(150, 190, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(150, 190, 255, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Aurora mesh — layered radial glow used behind hero / CTA panels for depth
+   without leaning on flat black. Keeps hue anchored to the brand cyan/violet. */
+.bg-aurora {
+  background-image:
+    radial-gradient(38% 45% at 18% 12%, rgba(64, 224, 255, 0.16), transparent 65%),
+    radial-gradient(42% 50% at 85% 8%, rgba(124, 107, 255, 0.14), transparent 65%),
+    radial-gradient(55% 45% at 50% 100%, rgba(77, 255, 180, 0.06), transparent 70%);
+}
+
+/* Slow-drifting variant for large hero canvases */
+.bg-aurora-animated {
+  background-image:
+    radial-gradient(40% 45% at 20% 15%, rgba(64, 224, 255, 0.18), transparent 65%),
+    radial-gradient(45% 50% at 82% 10%, rgba(124, 107, 255, 0.16), transparent 65%),
+    radial-gradient(60% 45% at 50% 105%, rgba(77, 255, 180, 0.07), transparent 70%);
+  background-size: 140% 140%;
+  animation: aurora-drift 22s ease-in-out infinite;
+}
+@keyframes aurora-drift {
+  0%, 100% { background-position: 0% 0%, 100% 0%, 50% 100%; }
+  50% { background-position: 15% 10%, 85% 15%, 55% 95%; }
+}
+
+/* Grain */
+.bg-grain {
+  position: relative;
+}
+.bg-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Panel — the shared "glass" surface used across cards for a less templated feel */
+.panel-glass {
+  background: linear-gradient(180deg, rgba(150, 190, 255, 0.05), rgba(150, 190, 255, 0.015));
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-panel);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.container-izentova {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+@media (min-width: 768px) {
+  .container-izentova {
+    padding-inline: 40px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .container-izentova {
+    padding-inline: 64px;
+  }
+}
+
+.focus-ring {
+  outline: none;
+}
+.focus-ring:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.link-underline {
+  background-image: linear-gradient(var(--accent-cyan), var(--accent-cyan));
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size var(--dur-base) var(--ease-out);
+}
+.link-underline:hover {
+  background-size: 100% 1px;
+}

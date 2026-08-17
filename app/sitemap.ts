@@ -1,0 +1,29 @@
+import type { MetadataRoute } from "next";
+
+const routes = [
+  "",
+  "/solutions",
+  "/solutions/telecommunications",
+  "/solutions/artificial-intelligence",
+  "/solutions/it-solutions",
+  "/solutions/cybersecurity",
+  "/solutions/consulting",
+  "/industries",
+  "/about",
+  "/case-studies",
+  "/insights",
+  "/careers",
+  "/contact",
+  "/privacy",
+  "/terms",
+];
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base = "https://izentova.com";
+  return routes.map((route) => ({
+    url: `${base}${route}`,
+    lastModified: new Date(),
+    changeFrequency: route === "" ? "weekly" : "monthly",
+    priority: route === "" ? 1 : 0.7,
+  }));
+}
