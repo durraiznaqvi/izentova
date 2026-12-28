@@ -1,29 +1,32 @@
-/**
- * Contact form submission adapter.
- *
- * No backend is configured yet. This function is intentionally isolated so a
- * real integration (email API, CRM webhook, serverless function, etc.) can be
- * dropped in later without touching the form component itself.
- */
-export type ContactPayload = {
-  name: string;
-  email: string;
-  company: string;
-  phone?: string;
-  interest: string;
-  message: string;
+import type { ContactValues, FieldErrors } from "@/lib/contact-schema";
+
+export type ContactPayload = ContactValues & {
+  /** Honeypot: people never see this field, so it must stay empty. */
+  website: string;
+  /** Both stay the same across retries of one enquiry, so it cannot be emailed twice. */
+  submissionId: string;
+  submittedAt: number;
+  /** Milliseconds the form was open before it was sent. */
+  elapsed: number;
 };
 
-export async function submitContactForm(
-  payload: ContactPayload
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  // Simulated network round-trip. Replace with a real fetch() to a
-  // configured endpoint once one exists.
-  await new Promise((resolve) => setTimeout(resolve, 900));
+export type ContactResult =
+  | { ok: true }
+  | { ok: false; error?: string; fields?: FieldErrors };
 
-  if (!payload.email.includes("@")) {
-    return { ok: false, error: "Submission failed. Please check your details and try again." };
+export async function submitContactForm(payload: ContactPayload): Promise<ContactResult> {
+  try {
+    const res = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(20000),
+    });
+    const body = await res.json();
+    // only an explicit confirmation counts as success
+    if (res.ok && body?.ok === true) return { ok: true };
+    return { ok: false, error: body?.error, fields: body?.fields };
+  } catch {
+    return { ok: false };
   }
-
-  return { ok: true };
 }

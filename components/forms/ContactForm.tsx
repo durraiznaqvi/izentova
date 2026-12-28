@@ -1,228 +1,170 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { submitContactForm } from "@/lib/contact-adapter";
-import { cn } from "@/lib/utils";
-
-const interests = [
-  "Telecommunications",
-  "Artificial Intelligence",
-  "IT Solutions",
-  "Cybersecurity",
-  "Consulting",
-  "Other",
-];
-
-type Status = "idle" | "submitting" | "success" | "error";
-
-type Errors = Partial<Record<"name" | "email" | "company" | "interest" | "message", string>>;
-
-const inputClasses =
-  "focus-ring w-full rounded-lg border border-border-default bg-white/[0.02] px-4 py-3 text-[15px] text-text-primary placeholder:text-text-faint transition-colors focus:border-border-accent";
+import { clean, limits, services, validate, type Field, type FieldErrors } from "@/lib/contact-schema";
+import { site } from "@/lib/site";
 
 export default function ContactForm() {
-  const [status, setStatus] = useState<Status>("idle");
-  const [errors, setErrors] = useState<Errors>({});
-  const [errorMessage, setErrorMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [failure, setFailure] = useState("");
+  const sending = useRef(false);
+  const attempt = useRef({ content: "", id: "", at: 0 });
+  const openedAt = useRef(0);
 
-  function validate(data: FormData): Errors {
-    const next: Errors = {};
-    const name = String(data.get("name") || "").trim();
-    const email = String(data.get("email") || "").trim();
-    const company = String(data.get("company") || "").trim();
-    const interest = String(data.get("interest") || "").trim();
-    const message = String(data.get("message") || "").trim();
+  const started = () => {
+    openedAt.current ||= Date.now();
+  };
 
-    if (!name) next.name = "Name is required.";
-    if (!email) next.email = "Business email is required.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Enter a valid email address.";
-    if (!company) next.company = "Company is required.";
-    if (!interest) next.interest = "Select an area of interest.";
-    if (!message || message.length < 10) next.message = "Tell us a bit more (10+ characters).";
-
-    return next;
+  function showErrors(form: HTMLFormElement, next: FieldErrors) {
+    setErrors(next);
+    const first = Object.keys(next)[0];
+    if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    return !!first;
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sending.current) return;
     const form = e.currentTarget;
-    const data = new FormData(form);
-    const validation = validate(data);
-    setErrors(validation);
+    const data = Object.fromEntries(new FormData(form));
+    const values = clean(data);
+    setFailure("");
+    if (showErrors(form, validate(values))) return;
 
-    if (Object.keys(validation).length > 0) {
-      const firstInvalid = form.querySelector<HTMLElement>('[aria-invalid="true"]');
-      firstInvalid?.focus();
-      return;
-    }
-
-    setStatus("submitting");
+    sending.current = true;
+    setBusy(true);
+    const content = JSON.stringify(values);
+    if (attempt.current.content !== content)
+      // randomUUID needs https; the server makes its own id if this is empty
+      attempt.current = { content, id: crypto.randomUUID?.() ?? "", at: Date.now() };
     const result = await submitContactForm({
-      name: String(data.get("name")),
-      email: String(data.get("email")),
-      company: String(data.get("company")),
-      phone: String(data.get("phone") || ""),
-      interest: String(data.get("interest")),
-      message: String(data.get("message")),
+      ...values,
+      website: String(data.website ?? ""),
+      submissionId: attempt.current.id,
+      submittedAt: attempt.current.at,
+      elapsed: openedAt.current ? Date.now() - openedAt.current : 0,
     });
+    sending.current = false;
+    setBusy(false);
 
-    if (result.ok) {
-      setStatus("success");
-      form.reset();
-    } else {
-      setStatus("error");
-      setErrorMessage(result.error);
-    }
+    // the form stays mounted on failure, so nothing typed is lost
+    if (result.ok) setSent(true);
+    else if (result.fields) showErrors(form, result.fields);
+    else
+      setFailure(
+        result.error ??
+          `We couldn't send your message right now. Please try again or email ${site.email} directly.`
+      );
   }
 
-  if (status === "success") {
+  if (sent) {
     return (
       <div
         role="status"
-        className="flex flex-col items-center rounded-2xl border border-border-subtle bg-bg-surface-1 p-12 text-center"
+        tabIndex={-1}
+        ref={(node) => node?.focus({ preventScroll: true })}
+        className="py-12 text-center outline-none"
       >
-        <CheckCircle2 className="h-10 w-10 text-aqua" aria-hidden="true" />
-        <h2 className="mt-5 font-display text-xl font-medium tracking-tight">
-          Message sent.
-        </h2>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-text-secondary">
-          A member of our team will follow up shortly. Thanks for reaching out to
-          Izentova Solutions.
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[var(--soft)] text-[var(--green)]">
+          <CheckCircle2 className="h-8 w-8" strokeWidth={1.6} aria-hidden="true" />
+        </span>
+        <h3 className="mt-6 text-2xl">Thank you for contacting Izentova!</h3>
+        <p className="mx-auto mt-3 max-w-sm text-[15px] text-[var(--muted)]">
+          Your enquiry has been received successfully. Our team will review your message and get back
+          to you.
         </p>
+        <button
+          type="button"
+          onClick={() => {
+            attempt.current = { content: "", id: "", at: 0 };
+            openedAt.current = 0;
+            setSent(false);
+          }}
+          className="btn btn-ghost mt-7"
+        >
+          Send another message
+        </button>
       </div>
     );
   }
 
+  const props = (name: Field) => ({
+    id: name,
+    name,
+    className: "input",
+    maxLength: limits[name as keyof typeof limits],
+    "aria-invalid": !!errors[name],
+    "aria-describedby": errors[name] ? `${name}-error` : undefined,
+  });
+  const error = (name: Field) =>
+    errors[name] && (
+      <p id={`${name}-error`} role="alert" className="field-error">{errors[name]}</p>
+    );
+  const optional = <span className="font-normal text-[var(--muted)]"> (optional)</span>;
+
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-6">
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <Field label="Name" htmlFor="name" error={errors.name} required>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            autoComplete="name"
-            aria-invalid={!!errors.name}
-            aria-describedby={errors.name ? "name-error" : undefined}
-            className={inputClasses}
-          />
-        </Field>
-        <Field label="Business email" htmlFor="email" error={errors.email} required>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            aria-invalid={!!errors.email}
-            aria-describedby={errors.email ? "email-error" : undefined}
-            className={inputClasses}
-          />
-        </Field>
-        <Field label="Company" htmlFor="company" error={errors.company} required>
-          <input
-            id="company"
-            name="company"
-            type="text"
-            autoComplete="organization"
-            aria-invalid={!!errors.company}
-            aria-describedby={errors.company ? "company-error" : undefined}
-            className={inputClasses}
-          />
-        </Field>
-        <Field label="Phone" htmlFor="phone" optional>
-          <input
-            id="phone"
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            className={inputClasses}
-          />
-        </Field>
+    <form
+      onSubmit={handleSubmit}
+      onFocus={started}
+      onPointerDown={started}
+      noValidate
+      method="post"
+      aria-busy={busy}
+      className="grid gap-5 sm:grid-cols-2"
+    >
+      <div className="field">
+        <label htmlFor="name">Full Name</label>
+        <input {...props("name")} required autoComplete="name" placeholder="Your full name" />
+        {error("name")}
       </div>
-
-      <Field label="Area of interest" htmlFor="interest" error={errors.interest} required>
-        <select
-          id="interest"
-          name="interest"
-          defaultValue=""
-          aria-invalid={!!errors.interest}
-          aria-describedby={errors.interest ? "interest-error" : undefined}
-          className={cn(inputClasses, "appearance-none")}
-        >
-          <option value="" disabled>
-            Select an area
-          </option>
-          {interests.map((i) => (
-            <option key={i} value={i}>
-              {i}
-            </option>
-          ))}
+      <div className="field">
+        <label htmlFor="email">Business Email</label>
+        <input {...props("email")} required type="email" autoComplete="email" placeholder="you@company.com" />
+        {error("email")}
+      </div>
+      <div className="field">
+        <label htmlFor="company">Company Name</label>
+        <input {...props("company")} required autoComplete="organization" placeholder="Your organization" />
+        {error("company")}
+      </div>
+      <div className="field">
+        <label htmlFor="phone">Phone Number{optional}</label>
+        <input {...props("phone")} type="tel" autoComplete="tel" placeholder="+966 50 000 0000" />
+        {error("phone")}
+      </div>
+      <div className="field">
+        <label htmlFor="country">Country{optional}</label>
+        <input {...props("country")} autoComplete="country-name" placeholder="Saudi Arabia" />
+        {error("country")}
+      </div>
+      <div className="field">
+        <label htmlFor="service">Service Interested In</label>
+        <select {...props("service")} required defaultValue="">
+          <option value="" disabled>Select a service</option>
+          {services.map((s) => <option key={s}>{s}</option>)}
         </select>
-      </Field>
-
-      <Field label="Project description" htmlFor="message" error={errors.message} required>
-        <textarea
-          id="message"
-          name="message"
-          rows={5}
-          aria-invalid={!!errors.message}
-          aria-describedby={errors.message ? "message-error" : undefined}
-          className={cn(inputClasses, "resize-none")}
-        />
-      </Field>
-
-      {status === "error" && (
-        <div
-          role="alert"
-          aria-live="polite"
-          className="flex items-start gap-3 rounded-lg border border-danger/30 bg-danger/[0.06] px-4 py-3 text-sm text-danger"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          {errorMessage}
-        </div>
+        {error("service")}
+      </div>
+      <div className="field sm:col-span-2">
+        <label htmlFor="message">Message</label>
+        <textarea {...props("message")} required rows={5} placeholder="Tell us about your project or challenge" />
+        {error("message")}
+      </div>
+      {/* honeypot: off screen and hidden from assistive tech */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor="website">Leave this empty</label>
+        <input id="website" name="website" tabIndex={-1} autoComplete="off" />
+      </div>
+      {failure && (
+        <p role="alert" className="form-failure sm:col-span-2">{failure}</p>
       )}
-
-      <button
-        type="submit"
-        disabled={status === "submitting"}
-        className="focus-ring inline-flex h-13 items-center justify-center gap-2 rounded-full bg-text-primary px-7 py-3.5 text-[15px] font-medium text-bg-base transition-all duration-300 ease-[var(--ease-out)] hover:bg-cyan hover:shadow-[0_0_32px_-4px_rgba(64,224,255,0.5)] disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {status === "submitting" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-        {status === "submitting" ? "Sending..." : "Send Inquiry"}
+      <button type="submit" disabled={busy} className="btn btn-primary sm:col-span-2">
+        {busy ? "Sending…" : <>Send Message <ArrowRight className="h-4 w-4" aria-hidden="true" /></>}
       </button>
     </form>
-  );
-}
-
-function Field({
-  label,
-  htmlFor,
-  error,
-  required,
-  optional,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  error?: string;
-  required?: boolean;
-  optional?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <label htmlFor={htmlFor} className="mb-2 flex items-center gap-1 text-sm text-text-secondary">
-        {label}
-        {required && <span className="text-cyan" aria-hidden="true">*</span>}
-        {optional && <span className="text-xs text-text-faint">(optional)</span>}
-      </label>
-      {children}
-      {error && (
-        <p id={`${htmlFor}-error`} role="alert" className="mt-1.5 text-xs text-danger">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

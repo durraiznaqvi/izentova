@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
 import Breadcrumb from "@/components/ui/Breadcrumb";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Terms of Service",
-  description: "Terms of service for Izentova Solutions.",
-};
+export const metadata = pageMetadata("Terms of Service", "Terms of service for Izentova Solutions.", "/terms");
 
 const sections = [
   {
@@ -39,23 +36,22 @@ const sections = [
 
 export default function TermsPage() {
   return (
-    <section className="bg-bg-base pt-40 pb-28 lg:pt-48">
-      <div className="container-izentova max-w-3xl">
+    <section className="pb-24 pt-10">
+      <div className="wrap">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Terms" }]} />
-        <h1 className="mt-8 font-display text-[34px] font-medium tracking-tight sm:text-[42px]">
-          Terms of Service
-        </h1>
-        <p className="mt-4 text-sm text-text-faint">
-          This is a placeholder structure, not final legal copy. Last updated: unset.
-        </p>
-
-        <div className="mt-12 space-y-10 border-t border-border-subtle pt-10">
-          {sections.map((s) => (
-            <div key={s.title}>
-              <h2 className="font-display text-lg font-medium tracking-tight">{s.title}</h2>
-              <p className="mt-3 text-[15px] leading-relaxed text-text-secondary">{s.body}</p>
-            </div>
-          ))}
+        <div className="max-w-3xl">
+          <h1 className="display h1">Terms of Service</h1>
+          <p className="mt-4 text-sm text-[var(--muted)]">
+            This is a placeholder structure, not final legal copy. Last updated: unset.
+          </p>
+          <div className="mt-10 space-y-9 border-t border-[var(--line)] pt-10">
+            {sections.map((s) => (
+              <div key={s.title}>
+                <h2 className="text-lg">{s.title}</h2>
+                <p className="mt-3 text-[15px] text-[var(--muted)]">{s.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

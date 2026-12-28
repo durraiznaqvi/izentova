@@ -1,144 +1,101 @@
-"use client";
-
-import { motion } from "framer-motion";
 import type { Solution } from "@/data/solutions";
 
-const wrap = "h-full w-full";
+/** Line diagrams drawn for pale surfaces. */
+const C = "#165d31";
+const V = "#4f9a6b";
+const PALE = "#a9cdb6";
 
-function NetworkDiagram() {
-  const nodes = [
-    [40, 60], [140, 30], [230, 90], [90, 150], [200, 190], [300, 130], [60, 230],
-  ];
-  const edges = [[0, 1], [1, 2], [0, 3], [3, 4], [2, 5], [3, 6], [1, 5]];
+function Network() {
+  const n = [[40, 60], [140, 30], [230, 90], [90, 150], [200, 190], [290, 140], [60, 230]];
+  const e = [[0, 1], [1, 2], [0, 3], [3, 4], [2, 5], [3, 6], [1, 4], [4, 5]];
   return (
-    <svg viewBox="0 0 320 260" className={wrap}>
-      {edges.map(([a, b], i) => (
-        <motion.line
-          key={i}
-          x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]}
-          stroke="rgba(64,224,255,0.35)" strokeWidth="1"
-          initial={{ pathLength: 0, opacity: 0 }}
-          animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: 1, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
-        />
+    <>
+      {e.map(([a, b], i) => (
+        <line key={i} x1={n[a][0]} y1={n[a][1]} x2={n[b][0]} y2={n[b][1]} stroke={C} strokeOpacity=".5" className={i % 2 ? "dash" : undefined} />
       ))}
-      {nodes.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 4 : 2.5} fill={i % 3 === 0 ? "#40E0FF" : "#a3d6ff"} />
+      {n.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 7 : 4} fill={i % 3 === 0 ? C : PALE} />
       ))}
-    </svg>
+    </>
   );
 }
 
-function NeuralDiagram() {
-  const layers: [number, number[]][] = [
-    [30, [60, 100, 140, 180]],
-    [160, [50, 90, 130, 170, 210]],
-    [290, [80, 130, 180]],
+function Neural() {
+  const layers = [
+    { x: 40, ys: [60, 105, 150, 195] },
+    { x: 160, ys: [40, 85, 130, 175, 220] },
+    { x: 280, ys: [80, 130, 180] },
   ];
   return (
-    <svg viewBox="0 0 320 260" className={wrap}>
-      {(layers[0][1] as number[]).map((y0, i) =>
-        (layers[1][1] as number[]).map((y1, j) => (
-          <motion.line
-            key={`${i}-${j}`}
-            x1={layers[0][0] as number} y1={y0}
-            x2={layers[1][0] as number} y2={y1}
-            stroke="rgba(124,107,255,0.18)" strokeWidth="1"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: (i + j) * 0.03 }}
-          />
-        ))
+    <>
+      {layers.slice(1).map((l, k) =>
+        layers[k].ys.map((y0) =>
+          l.ys.map((y1) => (
+            <line key={`${k}-${y0}-${y1}`} x1={layers[k].x} y1={y0} x2={l.x} y2={y1} stroke={k ? C : V} strokeOpacity=".3" />
+          ))
+        )
       )}
-      {(layers[1][1] as number[]).map((y1, j) =>
-        (layers[2][1] as number[]).map((y2, k) => (
-          <motion.line
-            key={`b-${j}-${k}`}
-            x1={layers[1][0] as number} y1={y1}
-            x2={layers[2][0] as number} y2={y2}
-            stroke="rgba(64,224,255,0.18)" strokeWidth="1"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: (j + k) * 0.04 }}
-          />
-        ))
-      )}
-      {layers.map(([x, ys]) =>
-        (ys as number[]).map((y, i) => (
-          <circle key={`${x}-${i}`} cx={x as number} cy={y} r={3} fill="#7C6BFF" />
-        ))
-      )}
-    </svg>
+      {layers.map((l) => l.ys.map((y) => <circle key={`${l.x}-${y}`} cx={l.x} cy={y} r="5" fill={l.x === 160 ? C : PALE} />))}
+    </>
   );
 }
 
-function InfrastructureDiagram() {
-  const rows = [40, 100, 160, 220];
+function Infrastructure() {
   return (
-    <svg viewBox="0 0 320 260" className={wrap}>
-      {rows.map((y, i) => (
-        <motion.rect
-          key={y}
-          x={40} y={y - 16} width={240} height={28} rx={6}
-          fill="rgba(255,255,255,0.02)" stroke="rgba(64,224,255,0.3)" strokeWidth="1"
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 40 }}
-          transition={{ duration: 0.6, delay: i * 0.1 }}
-        />
+    <>
+      {[36, 92, 148, 204].map((y, i) => (
+        <g key={y}>
+          <path d={`M46 ${y} H262 L274 ${y + 12} V${y + 36} H58 L46 ${y + 24} Z`} fill="#fff" stroke={C} strokeOpacity=".55" />
+          <circle cx="70" cy={y + 18} r="4" fill={i % 2 ? V : C} />
+          <path d={`M90 ${y + 18} H190`} stroke={PALE} strokeWidth="3" />
+          {i < 3 && <path d={`M160 ${y + 36} V${y + 56}`} stroke={C} className="dash" />}
+        </g>
       ))}
-      {rows.slice(0, -1).map((y, i) => (
-        <line key={i} x1={160} y1={y + 14} x2={160} y2={rows[i + 1] - 14} stroke="rgba(64,224,255,0.25)" strokeWidth="1" />
-      ))}
-    </svg>
+    </>
   );
 }
 
-function SecurityDiagram() {
+function Security() {
   return (
-    <svg viewBox="0 0 320 260" className={wrap}>
-      {[100, 75, 50].map((r, i) => (
-        <motion.circle
-          key={r}
-          cx={160} cy={130} r={r}
-          fill="none" stroke="rgba(64,224,255,0.28)" strokeWidth="1"
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.8, delay: i * 0.15 }}
-        />
+    <>
+      {[115, 85, 55].map((r) => (
+        <circle key={r} cx="160" cy="130" r={r} fill="none" stroke={C} strokeOpacity=".35" />
       ))}
-      <path d="M160 100 L184 112 V140 C184 158 172 170 160 176 C148 170 136 158 136 140 V112 Z"
-        fill="rgba(124,107,255,0.12)" stroke="#7C6BFF" strokeWidth="1.5" />
-      <circle cx={160} cy={130} r={3} fill="#40E0FF" />
-    </svg>
+      <circle cx="160" cy="130" r="100" fill="none" stroke={V} className="dash" />
+      <path d="M160 92 L192 106 V138 C192 158 178 174 160 182 C142 174 128 158 128 138 V106 Z" fill="#fff" stroke={C} strokeWidth="2" />
+      <path d="M147 135 L157 145 L175 124" fill="none" stroke={C} strokeWidth="3" />
+    </>
   );
 }
 
-function StrategyDiagram() {
-  const points = [[60, 200], [120, 140], [180, 165], [240, 90], [280, 60]];
-  const path = points.map((p, i) => `${i === 0 ? "M" : "L"}${p[0]} ${p[1]}`).join(" ");
+function Strategy() {
+  const p = [[40, 210], [100, 150], [160, 170], [220, 100], [284, 48]];
   return (
-    <svg viewBox="0 0 320 260" className={wrap}>
-      <motion.path
-        d={path} fill="none" stroke="#40E0FF" strokeWidth="1.5"
-        initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-      />
-      {points.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={3} fill={i === points.length - 1 ? "#7C6BFF" : "#a3d6ff"} />
+    <>
+      {[60, 110, 160, 210].map((y) => (
+        <line key={y} x1="30" y1={y} x2="300" y2={y} stroke={PALE} strokeOpacity=".5" />
       ))}
-    </svg>
+      <path d={p.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ")} fill="none" stroke={C} strokeWidth="2.5" />
+      {p.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={i === 4 ? 8 : 5} fill={i === 4 ? C : PALE} />
+      ))}
+    </>
   );
 }
 
 const map: Record<Solution["visual"], () => React.ReactElement> = {
-  network: NetworkDiagram,
-  neural: NeuralDiagram,
-  infrastructure: InfrastructureDiagram,
-  security: SecurityDiagram,
-  strategy: StrategyDiagram,
+  network: Network,
+  neural: Neural,
+  infrastructure: Infrastructure,
+  security: Security,
+  strategy: Strategy,
 };
 
 export default function SolutionDiagram({ type }: { type: Solution["visual"] }) {
   const Diagram = map[type];
-  return <Diagram />;
+  return (
+    <svg viewBox="0 0 320 260" className="h-full w-full" aria-hidden="true">
+      <Diagram />
+    </svg>
+  );
 }

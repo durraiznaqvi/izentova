@@ -7,7 +7,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function OGImage() {
-  const markBase64 = readFileSync(join(process.cwd(), "public/brand/izentova-mark.png")).toString(
+  const markBase64 = readFileSync(join(process.cwd(), "public/brand/mark-green.png")).toString(
     "base64"
   );
   const markSrc = `data:image/png;base64,${markBase64}`;
@@ -22,23 +22,22 @@ export default async function OGImage() {
           flexDirection: "column",
           justifyContent: "center",
           alignItems: "flex-start",
-          backgroundColor: "#090d18",
+          backgroundColor: "#ffffff",
           backgroundImage:
-            "radial-gradient(ellipse 55% 60% at 75% 15%, rgba(64,224,255,0.16), transparent 60%), radial-gradient(ellipse 45% 50% at 10% 100%, rgba(124,107,255,0.14), transparent 65%)",
+            "radial-gradient(ellipse 55% 60% at 75% 15%, rgba(22,93,49,0.14), transparent 60%), radial-gradient(ellipse 45% 50% at 10% 100%, rgba(22,93,49,0.08), transparent 65%)",
           padding: "90px",
           position: "relative",
         }}
       >
         <svg width="200" height="1" style={{ position: "absolute", top: 90, left: 90 }}>
-          <line x1="0" y1="0.5" x2="200" y2="0.5" stroke="#40E0FF" strokeWidth="1" />
+          <line x1="0" y1="0.5" x2="200" y2="0.5" stroke="#165d31" strokeWidth="1" />
         </svg>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={markSrc}
-          width={92}
-          height={82}
+          width={148}
+          height={132}
           alt=""
-          style={{ position: "absolute", top: 86, right: 96 }}
+          style={{ position: "absolute", top: 70, right: 80, padding: 14, width: 148, height: 132, backgroundColor: "#ffffff" }}
         />
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div
@@ -46,13 +45,13 @@ export default async function OGImage() {
               width: 14,
               height: 14,
               borderRadius: "50%",
-              backgroundColor: "#40E0FF",
-              boxShadow: "0 0 30px 6px rgba(64,224,255,0.6)",
+              backgroundColor: "#165d31",
+              boxShadow: "0 0 30px 6px rgba(22,93,49,0.35)",
             }}
           />
           <div
             style={{
-              color: "#8390ae",
+              color: "#165d31",
               fontSize: 22,
               letterSpacing: 6,
               textTransform: "uppercase",
@@ -64,7 +63,7 @@ export default async function OGImage() {
         <div
           style={{
             marginTop: 40,
-            color: "#f6f9ff",
+            color: "#171b18",
             fontSize: 100,
             fontWeight: 600,
             letterSpacing: -2,
@@ -72,7 +71,7 @@ export default async function OGImage() {
         >
           IZENTOVA
         </div>
-        <div style={{ marginTop: 20, color: "#b7c2dd", fontSize: 30 }}>
+        <div style={{ marginTop: 20, color: "#165d31", fontSize: 30 }}>
           Engineering the Intelligent Future.
         </div>
       </div>

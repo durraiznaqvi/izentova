@@ -1,25 +1,36 @@
+import type { Metadata } from "next";
 import Hero from "@/components/sections/Hero";
 import Positioning from "@/components/sections/Positioning";
-import SolutionsExplorer from "@/components/sections/SolutionsExplorer";
+import Stats from "@/components/sections/Stats";
+import ServiceCards from "@/components/sections/ServiceCards";
+import Ecosystem from "@/components/sections/Ecosystem";
 import TechEcosystem from "@/components/sections/TechEcosystem";
 import WhyIzentova from "@/components/sections/WhyIzentova";
 import Industries from "@/components/sections/Industries";
 import Transformation from "@/components/sections/Transformation";
 import CaseStudies from "@/components/sections/CaseStudies";
 import CTASection from "@/components/sections/CTASection";
+import Faq from "@/components/sections/Faq";
+import ContactSection from "@/components/sections/ContactSection";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
     <>
       <Hero />
       <Positioning />
-      <SolutionsExplorer />
+      <Stats />
+      <ServiceCards />
+      <Ecosystem />
       <TechEcosystem />
       <WhyIzentova />
       <Industries />
       <Transformation />
       <CaseStudies />
       <CTASection />
+      <Faq />
+      <ContactSection />
     </>
   );
 }

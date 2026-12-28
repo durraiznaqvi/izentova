@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import ServiceHero from "@/components/sections/ServiceHero";
-import ContentSection from "@/components/sections/ContentSection";
+import Reveal from "@/components/motion/Reveal";
+import PageHero from "@/components/sections/PageHero";
 import CTASection from "@/components/sections/CTASection";
-import { solutions } from "@/data/solutions";
+import SectionHead from "@/components/ui/SectionHead";
+import FocusIcon from "@/components/ui/FocusIcon";
+import Stage from "@/components/three/Stage";
+import { focusAreas, solutions } from "@/data/solutions";
+import { solutionsMenu } from "@/data/nav";
+import { pageMetadata } from "@/lib/metadata";
+import { jsonLd } from "@/lib/json-ld";
 
 export function generateStaticParams() {
   return solutions.map((s) => ({ slug: s.id }));
-}
-
-function getSolution(slug: string) {
-  return solutions.find((s) => s.id === slug);
 }
 
 export async function generateMetadata({
@@ -19,32 +22,23 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const solution = getSolution(slug);
-  if (!solution) return {};
-  return {
-    title: solution.name,
-    description: solution.metaDescription,
-  };
+  const s = solutions.find((x) => x.id === slug);
+  return s ? pageMetadata(s.name, s.metaDescription, s.slug) : {};
 }
 
-export default async function SolutionPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function SolutionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const solution = getSolution(slug);
+  const solution = solutions.find((s) => s.id === slug);
   if (!solution) notFound();
 
-  const otherSolutions = solutions.filter((s) => s.id !== solution.id);
+  const areas = solutionsMenu.find((c) => c.href === solution.slug)?.links ?? [];
 
   return (
     <>
       <script
         type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
@@ -55,54 +49,69 @@ export default async function SolutionPage({
           }),
         }}
       />
-      <ServiceHero
+      <PageHero
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Solutions", href: "/solutions" },
           { label: solution.name },
         ]}
-        label={`Solutions / ${solution.name}`}
-        headline={solution.heroHeadline}
+        label={solution.name}
+        title={solution.heroHeadline.replace(/\.$/, "")}
         sub={solution.heroSub}
-        visual={solution.visual}
+        action="Talk to an expert"
+        visual={
+          <div data-tilt className="art mx-auto w-full max-w-[480px] rounded-[24px] p-2">
+            <Stage kind={solution.visual} label={`3D model representing ${solution.name}`} className="aspect-[1/0.9] w-full" />
+          </div>
+        }
       />
 
-      <ContentSection label="Capabilities" heading="What we deliver">
-        <ul className="grid grid-cols-1 gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-          {solution.pageCapabilities.map((cap) => (
-            <li key={cap} className="flex items-start gap-3 text-[15px] text-text-secondary">
-              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-cyan" />
-              {cap}
-            </li>
-          ))}
-        </ul>
-      </ContentSection>
-
-      <ContentSection
-        label="Approach"
-        heading="Engineered, not templated."
-        surface="surface-1"
-      >
-        <p className="max-w-2xl text-lg leading-relaxed text-text-secondary">
-          {solution.copy} Every engagement begins with the outcome you need, then works
-          backward through architecture, integration and operations to get there —
-          built to fit how your organization actually runs, not a generic playbook.
-        </p>
-      </ContentSection>
-
-      <ContentSection label="Related" heading="Explore other solutions" border={false}>
-        <div className="flex flex-wrap gap-3">
-          {otherSolutions.map((s) => (
-            <a
-              key={s.id}
-              href={s.slug}
-              className="focus-ring rounded-full border border-border-default px-4 py-2 text-sm text-text-secondary transition-colors hover:border-border-accent hover:text-cyan"
-            >
-              {s.name}
-            </a>
-          ))}
+      <section className="section section-soft">
+        <div className="wrap">
+          <SectionHead eyebrow="Focus areas" title="What we deliver">
+            Every engagement begins with the outcome you need, then works backward through
+            architecture, integration and operations.
+          </SectionHead>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {areas.map((area) => {
+              const id = area.href.split("#")[1];
+              return (
+                <div key={id} id={id} className="card card-hover target:!border-[var(--accent-on-deep)] target:!bg-[var(--mint)]">
+                  <FocusIcon area={`${solution.id}/${id}`} />
+                  <h3>{area.label}</h3>
+                  <p className="!mb-0">{focusAreas[solution.id]?.[id]}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </ContentSection>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <SectionHead eyebrow="Capabilities" title="Full scope">
+            Engineered, not templated: built to fit how your organization actually runs.
+          </SectionHead>
+          <Reveal>
+            <ul className="hairline sm:grid-cols-2">
+              {solution.pageCapabilities.map((cap) => (
+                <li key={cap} className="flex items-center gap-3 px-6 py-5 text-[15px] font-semibold text-[var(--ink)]">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--green)]" aria-hidden="true" />
+                  {cap}
+                </li>
+              ))}
+              {solution.pageCapabilities.length % 2 === 1 && <li aria-hidden="true" className="hidden sm:block" />}
+            </ul>
+          </Reveal>
+
+          <h2 className="mb-4 mt-16 text-xl">Explore other solutions</h2>
+          <div className="flex flex-wrap gap-3">
+            {solutions.filter((s) => s.id !== solution.id).map((s) => (
+              <Link key={s.id} href={s.slug} className="btn btn-ghost">{s.name}</Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <CTASection />
     </>

@@ -1,10 +1,10 @@
 # Izentova Solutions — Website
 
-Production-quality Next.js website for izentova.com, built from the master prompt.
+Next.js website for izentova.com.
 
 ## Stack
 
-Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS v4 · Framer Motion · Lucide icons · self-hosted fonts via `@fontsource` (Space Grotesk / Inter Tight Variable / JetBrains Mono).
+Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Lucide icons · Manrope and Inter self-hosted through `next/font/local` (`app/fonts/`).
 
 ## Run locally
 
@@ -19,39 +19,57 @@ Then open http://localhost:3000.
 npm run build && npm start   # production build
 ```
 
-## Pages built
+## Design system (white and Crusoe green)
 
-- `/` — homepage: hero, positioning, interactive Solutions Explorer, technology ecosystem, differentiators, industries, transformation diagram, selected impact, CTA.
-- `/solutions` — solutions overview grid.
-- `/solutions/telecommunications`, `/solutions/artificial-intelligence`, `/solutions/it-solutions`, `/solutions/cybersecurity`, `/solutions/consulting` — one dynamic route (`app/solutions/[slug]/page.tsx`) driven by `data/solutions.ts`, each with its own hero copy, capability list and animated diagram, plus breadcrumb JSON-LD.
-- `/industries` — full industries accordion (8 industries, challenge/capability framing).
-- `/about` — why we exist, how we think, how we work, engineering principles, security philosophy, global mindset. No fabricated founding dates, offices, headcounts or clients.
-- `/case-studies` — Selected Impact, uses "details available upon request" placeholders rather than invented results.
-- `/insights` — editorial program placeholder state (no fabricated articles).
-- `/careers` — values-based page, no fabricated job listings.
-- `/contact` — form with client-side validation, loading/success/error states, and an isolated submission adapter (`lib/contact-adapter.ts`) ready to be wired to a real backend.
-- `/privacy`, `/terms` — structural legal placeholders, clearly marked as not final legal copy.
+Tokens live at the top of `app/globals.css`: green `#165D31`, deep green `#104523`,
+soft `#EAF3ED`, mint `#F4F8F5`, ink `#171B18`, muted `#6B756E`, border `#DCE8DF`.
+Shared classes: `.btn-*`, `.card`, `.hairline`, `.section`, `.section-head`, `.deep`, `.input`.
+Company details are in `lib/site.ts`. Green logo variants are `public/brand/logo-green*.png`
+and `mark-green.png`; the original cyan artwork is kept alongside them.
 
-## Design system
+## 3D visuals
 
-- Full design token system (`app/globals.css`): dark graphite surfaces, cyan/violet accent pair, motion curves, radii, glow.
-- Sticky header with mega menu (desktop) and a full mobile nav drawer.
-- Hero with a lightweight canvas network visualization (cursor-reactive, `prefers-reduced-motion`-aware, no heavy WebGL dependency).
-- Shared components for inner pages: `ServiceHero`, `Breadcrumb`, `ContentSection`.
-- SEO: metadata API per page, Open Graph image (generated at build time), Twitter card, `sitemap.ts`, `robots.ts`, Organization + BreadcrumbList JSON-LD schema.
-- Temporary geometric brand mark (three-node "I") used as favicon and logo — clearly a placeholder, swap for the real logo when available.
-- Accessibility: skip link, visible focus rings, semantic headings, `prefers-reduced-motion` support site-wide, keyboard-operable accordion/menu/explorer/form.
-- Verified: `tsc --noEmit` clean, `eslint` clean, production build succeeds (all 21 routes prerender), zero console errors and zero broken internal links across every page at desktop (1440px) and mobile (390px), no horizontal overflow, no hydration mismatches.
+Built with Three.js in `components/three/` (`models.ts` holds the five service models, built in
+code; `engine.ts` shares one WebGL context between views; `Stage.tsx` lazy-loads them). Views pause
+off screen, hold still for reduced-motion users and fall back to icons or a flat diagram without
+WebGL. Small icons are Lucide SVGs (`components/ui/SolutionGlyph.tsx`).
 
-## Known placeholders (do not treat as real facts)
+## Pages
 
-- `contact@izentova.com` — placeholder email, referenced in `components/layout/Footer.tsx`, `components/sections/CTASection.tsx`, and `app/contact/page.tsx`. Update once a real inbox exists.
-- LinkedIn footer link points to `#` — no real profile URL was supplied.
-- Brand mark in `components/ui/Logo.tsx` and `app/icon.svg` is a temporary geometric placeholder, not an official logo.
-- `/privacy` and `/terms` are structural placeholders only — route to real counsel-reviewed copy before launch.
-- No founding date, office locations, employee counts, certifications, or named clients are used anywhere, per instruction not to fabricate corporate facts.
-- The contact form has no live backend — `lib/contact-adapter.ts` simulates a network call and is the single place to wire in a real email/CRM integration.
+`/`, `/solutions`, five `/solutions/[slug]` pages, `/industries`, `/about`, `/case-studies`,
+`/insights`, `/careers`, `/contact`, `/privacy`, `/terms`.
 
-## Not yet built
+## Contact form setup
 
-Custom cursor, page transitions between routes, and a standalone design-tokens export for reuse outside this repo (called out in the master prompt but out of scope for this pass).
+The form posts to `app/api/contact/route.ts`, which emails each enquiry to `contact@izentova.com`
+through [Resend](https://resend.com). It needs a host that runs Node (for example Vercel, or
+`npm run build && npm start`). Static file hosting cannot run it.
+
+1. Create a Resend account. Under **Domains**, add `izentova.com`.
+2. At the DNS host (GoDaddy), add exactly the records Resend shows, then press **Verify**. Leave the
+   existing Microsoft 365 `MX`, SPF and DMARC records as they are.
+3. Create an API key with **Sending access** only.
+4. Set these server environment variables (locally in `.env.local`, see `.env.example`):
+
+   | Variable | Value |
+   | --- | --- |
+   | `RESEND_API_KEY` | the key from step 3 |
+   | `CONTACT_FROM_EMAIL` | `Izentova Website <website@izentova.com>` (any address on the verified domain) |
+
+5. Redeploy, send a test enquiry, and check that it arrives at `contact@izentova.com` (look in
+   Junk too) and that **Reply** addresses the sender.
+
+Protection: same-origin check, 32 KB body limit, server validation, honeypot and timing traps,
+duplicate suppression, and limits of 5 messages per visitor and 30 in total per 10 minutes.
+The per-visitor limit needs a trusted address: automatic on Vercel, `TRUST_PROXY=1` elsewhere. The counters live in
+memory, so on serverless hosting use the platform's firewall rate limit as well. If spam still gets
+through, add Cloudflare Turnstile. Enquiries are not stored; the mailbox is the record, and failed
+sends are logged by reference number only.
+
+## Before launch
+
+- **Contact form:** follow "Contact form setup" below. It does not deliver until that is done.
+- `/privacy` and `/terms` are still placeholder text and need reviewed legal copy.
+- Add the LinkedIn page URL in `lib/site.ts` to show the link in the footer.
+- Confirm `contact@izentova.com` receives mail.
+- Read `SECURITY_AUDIT_REPORT.md` and work through its deployment checklist.

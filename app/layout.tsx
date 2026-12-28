@@ -1,25 +1,20 @@
-import type { Metadata } from "next";
-import "@fontsource/space-grotesk/400.css";
-import "@fontsource/space-grotesk/500.css";
-import "@fontsource/space-grotesk/600.css";
-import "@fontsource/space-grotesk/700.css";
-import "@fontsource-variable/inter-tight";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/500.css";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { inter, manrope } from "./fonts";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import BackToTop from "@/components/layout/BackToTop";
+import { site } from "@/lib/site";
+import { jsonLd } from "@/lib/json-ld";
 
-const siteUrl = "https://izentova.com";
+const title = "Izentova Solutions | Engineering the Intelligent Future";
+const description =
+  "Izentova Solutions engineers intelligent, secure and connected technology systems across telecommunications, artificial intelligence, IT infrastructure and cybersecurity.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Izentova Solutions | Engineering the Intelligent Future",
-    template: "%s | Izentova Solutions",
-  },
-  description:
-    "Izentova Solutions engineers intelligent, secure and connected technology systems across telecommunications, artificial intelligence, IT infrastructure and cybersecurity.",
+  metadataBase: new URL(site.url),
+  title: { default: title, template: "%s | Izentova Solutions" },
+  description,
   keywords: [
     "Izentova Solutions",
     "Telecommunications Solutions",
@@ -32,26 +27,8 @@ export const metadata: Metadata = {
     "Enterprise Technology",
     "Telecom Consulting",
   ],
-  openGraph: {
-    title: "Izentova Solutions | Engineering the Intelligent Future",
-    description:
-      "Intelligent, secure and connected technology systems across telecommunications, AI, IT infrastructure and cybersecurity.",
-    url: siteUrl,
-    siteName: "Izentova Solutions",
-    images: [{ url: "/og-image.png", width: 1200, height: 630 }],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Izentova Solutions | Engineering the Intelligent Future",
-    description:
-      "Intelligent, secure and connected technology systems across telecommunications, AI, IT infrastructure and cybersecurity.",
-    images: ["/og-image.png"],
-  },
-  alternates: {
-    canonical: siteUrl,
-  },
+  openGraph: { title, description, url: site.url, siteName: site.name, locale: "en_US", type: "website" },
+  twitter: { card: "summary_large_image", title, description },
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
@@ -62,28 +39,42 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = { themeColor: "#165d31" };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-bg-base text-text-primary font-sans">
+    <html
+      lang="en"
+      className={`${inter.variable} ${manrope.variable}`}
+      data-scroll-behavior="smooth"
+    >
+      <body className="flex min-h-screen flex-col">
         <script
           type="application/ld+json"
-          // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: jsonLd({
               "@context": "https://schema.org",
               "@type": "Organization",
-              name: "Izentova Solutions",
-              url: siteUrl,
-              description:
-                "Izentova Solutions engineers intelligent, secure and connected technology systems across telecommunications, artificial intelligence, IT infrastructure and cybersecurity.",
-              sameAs: [],
+              name: site.name,
+              url: site.url,
+              logo: `${site.url}/icon-512.png`,
+              description,
+              email: site.email,
+              telephone: site.phone.replaceAll(" ", ""),
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: "201, Omer bin Abdulaziz, Al Zehra Dist.",
+                addressLocality: "Riyadh",
+                postalCode: "12211",
+                addressCountry: "SA",
+              },
+              ...(site.linkedin ? { sameAs: [site.linkedin] } : {}),
             }),
           }}
         />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-md focus:bg-bg-elevated focus:px-4 focus:py-2 focus:text-sm focus:text-text-primary focus-ring"
+          className="btn btn-primary sr-only focus:not-sr-only focus:!fixed focus:left-4 focus:top-4 focus:z-[200]"
         >
           Skip to main content
         </a>
@@ -92,6 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <Footer />
+        <BackToTop />
       </body>
     </html>
   );

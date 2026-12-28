@@ -76,10 +76,9 @@ export const solutionsMenu: NavCategory[] = [
 ];
 
 export const primaryNav: NavLink[] = [
-  { label: "Solutions", href: "/solutions" },
   { label: "Industries", href: "/industries" },
   { label: "Company", href: "/about" },
+  { label: "Work", href: "/case-studies" },
   { label: "Insights", href: "/insights" },
   { label: "Careers", href: "/careers" },
-  { label: "Contact", href: "/contact" },
 ];
